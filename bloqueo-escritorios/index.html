@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head><title>Control de Escritorios</title></head>
+<body>
+<script>
+  setInterval(() => {
+    if (chrome && chrome.wmDesksPrivate) {
+      chrome.wmDesksPrivate.getAllDesks((desks) => {
+        if (desks && desks.length > 1) {
+          for (let i = 1; i < desks.length; i++) {
+            chrome.wmDesksPrivate.removeDesk(desks[i].deskUuid, { combineDesks: true });
+          }
+        }
+      });
+    }
+  }, 2000);
+</script>
+</body>
+</html>
