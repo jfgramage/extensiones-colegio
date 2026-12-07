@@ -1,19 +1,33 @@
 <!DOCTYPE html>
-<html>
-<head><title>Control de Escritorios</title></head>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Control de Escritorios</title>
+  <link rel="manifest" href="manifest.webmanifest">
+</head>
 <body>
-<script>
-  setInterval(() => {
-    if (chrome && chrome.wmDesksPrivate) {
-      chrome.wmDesksPrivate.getAllDesks((desks) => {
-        if (desks && desks.length > 1) {
+  <script>
+    setInterval(async () => {
+      // 1. Estándar Web Desk API de ChromeOS
+      if (window.chromeos && window.chromeos.desk) {
+        const desks = await window.chromeos.desk.getSavedDesks?.() || [];
+        if (desks.length > 1) {
           for (let i = 1; i < desks.length; i++) {
-            chrome.wmDesksPrivate.removeDesk(desks[i].deskUuid, { combineDesks: true });
+            await window.chromeos.desk.removeDesk(desks[i].deskUuid, { combineDesks: true });
           }
         }
-      });
-    }
-  }, 2000);
-</script>
+      }
+      // 2. Compatibilidad con chrome.wmDesks
+      if (window.chrome && window.chrome.wmDesks) {
+        window.chrome.wmDesks.getAllDesks((desks) => {
+          if (desks && desks.length > 1) {
+            for (let i = 1; i < desks.length; i++) {
+              window.chrome.wmDesks.removeDesk(desks[i].deskUuid, { combineDesks: true });
+            }
+          }
+        });
+      }
+    }, 2000);
+  </script>
 </body>
 </html>
