@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
 <gupdate xmlns='http://www.google.com/update2/response' protocol='2.0'>
-  <app appid='cfgkjeehgcamlchijlgpkiegnidhchcp'>
-    <updatecheck codebase='https://jfgramage.github.io/extensiones-colegio/bloqueo-escritorios/escriorios.crx' version='1.1' />
+  <app appid='cfgkjeehgcamIchijlgpkiegnidhchcp'>
+    <updatecheck codebase='https://jfgramage.github.io/extensiones-colegio/bloqueo-escritorios/escritorios.crx' version='1.1' />
   </app>
 </gupdate>
