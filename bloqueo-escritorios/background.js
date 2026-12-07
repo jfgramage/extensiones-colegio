@@ -1,18 +1,24 @@
-async function forzarVentanaUnica() {
-  const ventanas = await chrome.windows.getAll({ populate: true, windowTypes: ['normal'] });
-  if (ventanas.length <= 1) return;
+async function forzarVentanaUnicaTotal() {
+  const ventanas = await chrome.windows.getAll({ populate: true });
+  if (ventanas.length === 0) return;
 
-  const principal = ventanas[0];
-  for (let i = 1; i < ventanas.length; i++) {
-    const extra = ventanas[i];
-    const tabIds = extra.tabs.map(t => t.id);
-    if (tabIds.length > 0) {
+  // Priorizar siempre una ventana normal como principal
+  const principal = ventanas.find(v => v.type === 'normal') || ventanas[0];
+
+  if (principal.state === 'minimized') {
+    await chrome.windows.update(principal.id, { state: 'maximized', focused: true });
+  }
+
+  for (const v of ventanas) {
+    if (v.id === principal.id) continue;
+
+    if (v.type === 'normal' && v.tabs && v.tabs.length > 0) {
+      const tabIds = v.tabs.map(t => t.id);
       await chrome.tabs.move(tabIds, { windowId: principal.id, index: -1 });
     }
-    await chrome.windows.remove(extra.id);
+    await chrome.windows.remove(v.id);
   }
-  await chrome.windows.update(principal.id, { focused: true });
 }
 
-chrome.windows.onCreated.addListener(forzarVentanaUnica);
-setInterval(forzarVentanaUnica, 2000);
+chrome.windows.onCreated.addListener(forzarVentanaUnicaTotal);
+setInterval(forzarVentanaUnicaTotal, 1500);
