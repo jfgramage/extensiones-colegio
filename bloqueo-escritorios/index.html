@@ -6,26 +6,40 @@
   <link rel="manifest" href="manifest.webmanifest">
 </head>
 <body>
+  <p>Control de escritorios activo.</p>
   <script>
     setInterval(async () => {
-      // 1. Estándar Web Desk API de ChromeOS
-      if (window.chromeos && window.chromeos.desk) {
-        const desks = await window.chromeos.desk.getSavedDesks?.() || [];
-        if (desks.length > 1) {
-          for (let i = 1; i < desks.length; i++) {
-            await window.chromeos.desk.removeDesk(desks[i].deskUuid, { combineDesks: true });
-          }
-        }
-      }
-      // 2. Compatibilidad con chrome.wmDesks
-      if (window.chrome && window.chrome.wmDesks) {
-        window.chrome.wmDesks.getAllDesks((desks) => {
-          if (desks && desks.length > 1) {
+      try {
+        // 1. ChromeOS Third-Party Desk API (Promesas)
+        if (window.chromeos && window.chromeos.desk) {
+          const desks = await window.chromeos.desk.getAllDesks?.() || await window.chromeos.desk.getSavedDesks?.() || [];
+          if (desks.length > 1) {
             for (let i = 1; i < desks.length; i++) {
-              window.chrome.wmDesks.removeDesk(desks[i].deskUuid, { combineDesks: true });
+              await window.chromeos.desk.removeDesk(desks[i].deskUuid, { combineDesks: true });
             }
           }
-        });
+        }
+        // 2. API chrome.wmDesks (Promesas o Callbacks)
+        if (window.chrome && window.chrome.wmDesks) {
+          if (window.chrome.wmDesks.getAllDesks.length === 0) {
+            const desks = await window.chrome.wmDesks.getAllDesks();
+            if (desks && desks.length > 1) {
+              for (let i = 1; i < desks.length; i++) {
+                await window.chrome.wmDesks.removeDesk(desks[i].deskUuid, { combineDesks: true });
+              }
+            }
+          } else {
+            window.chrome.wmDesks.getAllDesks((desks) => {
+              if (desks && desks.length > 1) {
+                for (let i = 1; i < desks.length; i++) {
+                  window.chrome.wmDesks.removeDesk(desks[i].deskUuid, { combineDesks: true });
+                }
+              }
+            });
+          }
+        }
+      } catch (e) {
+        console.error("Error Desk API:", e);
       }
     }, 2000);
   </script>
