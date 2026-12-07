@@ -1,0 +1,14 @@
+{
+  "name": "Control de Escritorios ESO",
+  "short_name": "Escritorios",
+  "start_url": "/extensiones-colegio/bloqueo-escritorios/",
+  "scope": "/extensiones-colegio/bloqueo-escritorios/",
+  "display": "minimal-ui",
+  "icons": [
+    {
+      "src": "icon128.png",
+      "sizes": "128x128",
+      "type": "image/png"
+    }
+  ]
+}
