@@ -1,0 +1,12 @@
+{
+  "manifest_version": 3,
+  "name": "Gestor de Ventanas ESO",
+  "version": "1.3",
+  "icons": {
+    "128": "icon128.png"
+  },
+  "permissions": ["tabs", "windows"],
+  "background": {
+    "service_worker": "background.js"
+  }
+}
